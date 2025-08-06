@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Текст по ширине</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Pacifico&family=Comfortaa:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --accent-color: #2196F3;
+            --container-border: rgba(33, 150, 243, 0.3);
+            --sidebar-bg: rgba(248, 249, 250, 0.95);
+        }
+
+        .dark-theme {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --accent-color: #FFC107;
+            --container-border: rgba(255, 193, 7, 0.3);
+            --sidebar-bg: rgba(30, 30, 30, 0.95);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+            position: relative;
+        }
+
+        /* Шапка сайта - ОБНОВЛЕНА */
+        .sidebar {
+            width: 375px;
+            background-color: var(--sidebar-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            margin-right: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* НОВЫЙ КОНТЕЙНЕР ДЛЯ ЛОГОТИПА И ПЕРЕКЛЮЧАТЕЛЯ */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        /* ПЕРЕКЛЮЧАТЕЛЬ ПЕРЕМЕЩЕН ВПРАВО */
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin-right: 20px; /* Отступ справа */
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--accent-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .desktop-footer {
+            margin-top: auto;
+            font-size: 12px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Основное содержимое */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* РЕКЛАМА ПРИЖАТА ВПРАВО */
+        .ads-container {
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-left: auto; /* Прижимаем вправо */
+        }
+
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 50px;
+            margin-left: 100px;
+            gap: 20px;
+            width: 600px;
+        }
+
+        .text-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .text-display {
+            width: 100%;
+            height: 400px;
+            border-radius: 15px;
+            padding: 25px;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .text-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Центрируем по вертикали */
+            width: 100%;
+            height: 100%;
+            padding: 10px;
+        }
+
+        .text-line {
+            display: flex;
+            justify-content: center; /* Центрируем строки */
+            width: 100%;
+            margin-bottom: 15px; /* Увеличиваем отступ между строками */
+            flex-shrink: 0;
+        }
+
+        .text-word {
+            white-space: nowrap;
+            display: inline-block;
+            margin: 0 5px; /* Добавляем отступы между словами */
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--container-border);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+            resize: none;
+            min-height: 120px;
+            transition: all 0.3s;
+            margin-top: 100px;
+        }
+
+        .text-input:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .control-button {
+            padding: 12px 18px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .control-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .font-select {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--container-border);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+
+        .color-palette {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            display: none;
+            margin-bottom: 15px;
+            width: 350px;
+        }
+
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: var(--text-color);
+            box-shadow: 0 0 0 3px var(--accent-color);
+        }
+
+        .ad-block {
+            flex: 1;
+            background-color: var(--bg-color);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-weight: bold;
+            border: 1px solid var(--container-border);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .mobile-footer {
+            display: none;
+            font-size: 12px;
+            color: var(--text-color);
+            opacity: 0.7;
+            text-align: center;
+            padding: 15px;
+            width: 100%;
+        }
+
+        @media (max-width: 1400px) {
+            .center-content{
+                margin-left: 0;
+            }
+
+        }
+        /* Адаптация для мобильных устройств */
+        @media (max-width: 1160px) {
+            body {
+                flex-direction: column;
+                padding-bottom: 60px;
+            }
+
+            .sidebar {
+                width: 100%;
+                margin-right: 0;
+                padding: 20px;
+            }
+
+            /* ПЕРЕКЛЮЧАТЕЛЬ ПРИЖАТ ВПРАВО НА МОБИЛЬНЫХ */
+            .theme-switch {
+                margin-right: 20px; /* Отступ справа 20px */
+            }
+
+            .content-container {
+                flex-direction: column;
+            }
+
+            .desktop-footer {
+                display: none;
+            }
+            
+            .mobile-footer {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background-color: var(--sidebar-bg);
+                backdrop-filter: blur(10px);
+            }
+
+            .center-content {
+                width: 100%;
+            }
+
+            .text-display {
+                height: 350px;
+                width: 100%;
+            }
+
+            .text-input {
+                width: 100%;
+            }
+
+            /* РЕКЛАМА НА МОБИЛЬНЫХ */
+            .ads-container {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                margin-left: 0;
+                margin-top: 30px;
+            }
+
+            .ad-block {
+                width: calc(50% - 10px);
+                min-height: 150px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .buttons-row {
+                flex-direction: column;
+            }
+
+            .text-display {
+                margin-top: 100px;
+            }
+            
+            .color-palette {
+                grid-template-columns: repeat(4, 1fr);
+                width: 250px;
+                left: 0;
+                right: 0;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .text-display {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ad-block {
+                width: 100%;
+            }
+            
+            .text-display {
+                height: 250px;
+                padding: 15px;
+                margin-top: 100px;
+            }
+            .text-input{
+                margin-top: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <div class="sidebar">
+        <div class="header-top">
+            <div class="logo">
+                <!-- ЛОГОТИП КАК ИЗОБРАЖЕНИЕ -->
+                <div class="logo-text">WSVAGA TEXT</div>
+            </div>
+            
+            <!-- ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ СПРАВА ОТ ЛОГОТИПА -->
+            <div class="theme-switch" id="themeToggle">
+                <label class="switch">
+                    <input type="checkbox" id="themeCheckbox">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="desktop-footer">
+            <p>© 2025 WSVAGA TEXT</p>
+        </div>
+    </div>
+    
+    <!-- Основной контент -->
+    <div class="main-content">
+        <div class="content-container">
+            <div class="center-content">
+                <div class="text-section">
+                    <div class="text-display">
+                        <div class="text-content" id="textContent"></div>
+                    </div>
+                    
+                    <div class="controls">
+                        <textarea class="text-input" id="textInput" placeholder="Введите ваш текст здесь..."></textarea>
+                        
+                        <div class="buttons-row">
+                            <select class="font-select" id="fontSelect">
+                                <option value="'Roboto', sans-serif">Roboto</option>
+                                <option value="'Pacifico', cursive">Pacifico</option>
+                                <option value="'Comfortaa', cursive">Comfortaa</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                            </select>
+                            
+                            <button class="control-button" id="colorButton">
+                                <span>🎨 Цвет текста</span>
+                                <div class="color-palette" id="colorPalette">
+                                    <div class="color-option" style="background-color: #FFFFFF;" data-color="#FFFFFF"></div>
+                                    <div class="color-option" style="background-color: #333333;" data-color="#333333"></div>
+                                    <div class="color-option" style="background-color: #2196F3;" data-color="#2196F3"></div>
+                                    <div class="color-option" style="background-color: #E91E63;" data-color="#E91E63"></div>
+                                    <div class="color-option" style="background-color: #4CAF50;" data-color="#4CAF50"></div>
+                                    <div class="color-option" style="background-color: #FF9800;" data-color="#FF9800"></div>
+                                    <div class="color-option" style="background-color: #9C27B0;" data-color="#9C27B0"></div>
+                                    <div class="color-option" style="background-color: #607D8B;" data-color="#607D8B"></div>
+                                    <div class="color-option" style="background-color: #795548;" data-color="#795548"></div>
+                                    <div class="color-option" style="background-color: #FF5722;" data-color="#FF5722"></div>
+                                    <div class="color-option" style="background-color: #00BCD4;" data-color="#00BCD4"></div>
+                                    <div class="color-option" style="background-color: #8BC34A;" data-color="#8BC34A"></div>
+                                    <div class="color-option" style="background-color: #FFEB3B;" data-color="#FFEB3B"></div>
+                                    <div class="color-option" style="background-color: #673AB7;" data-color="#673AB7"></div>
+                                    <div class="color-option" style="background-color: #3F51B5;" data-color="#3F51B5"></div>
+                                    <div class="color-option" style="background-color: #F44336;" data-color="#F44336"></div>
+                                    <div class="color-option" style="background-color: #009688;" data-color="#009688"></div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- РЕКЛАМНЫЕ БАННЕРЫ ПРИЖАТЫ ВПРАВО -->
+            <div class="ads-container">
+                <div class="ad-block">Рекламный баннер 1</div>
+                <div class="ad-block">Рекламный баннер 2</div>
+            </div>
+        </div>
+        
+        <div class="mobile-footer">
+            <p>© 2025 WSVAGA TEXT</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Элементы DOM
+            const themeCheckbox = document.getElementById('themeCheckbox');
+            const textInput = document.getElementById('textInput');
+            const textContent = document.getElementById('textContent');
+            const fontSelect = document.getElementById('fontSelect');
+            const colorButton = document.getElementById('colorButton');
+            const colorPalette = document.getElementById('colorPalette');
+            const colorOptions = document.querySelectorAll('.color-option');
+
+            // Текущие настройки
+            let currentFont = fontSelect.value;
+            let currentColor = '#333333';
+            let currentTheme = 'light';
+
+            // Инициализация
+            document.querySelector(`.color-option[data-color="${currentColor}"]`).classList.add('selected');
+            updateTextDisplay();
+
+            // Переключение темы
+            themeCheckbox.addEventListener('change', function() {
+                currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.body.classList.toggle('dark-theme');
+                updateTextDisplay();
+            });
+
+            // Смена шрифта
+            fontSelect.addEventListener('change', function() {
+                currentFont = fontSelect.value;
+                updateTextDisplay();
+            });
+
+            // Управление цветовой палитрой
+            colorButton.addEventListener('click', function(e) {
+                e.stopPropagation();
+                colorPalette.style.display = colorPalette.style.display === 'grid' ? 'none' : 'grid';
+            });
+
+            // Выбор цвета
+            colorOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    currentColor = this.getAttribute('data-color');
+                    colorOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    colorPalette.style.display = 'none';
+                    updateTextDisplay();
+                });
+            });
+
+            // Закрытие палитры при клике вне ее
+            document.addEventListener('click', function() {
+                colorPalette.style.display = 'none';
+            });
+
+            // Обработка ввода текста
+            textInput.addEventListener('input', updateTextDisplay);
+
+         /* Оптимизированная функция для увеличения текста */
+        function updateTextDisplay() {
+            const words = textInput.value.trim().split(/\s+/).filter(word => word.length > 0);
+            textContent.innerHTML = '';
+            
+            if (words.length === 0) return;
+            
+            const containerWidth = textContent.clientWidth;
+            const containerHeight = textContent.clientHeight;
+            
+            // Начинаем с очень большого размера шрифта
+            let fontSize = 150; // Увеличили начальный размер
+            let fits = false;
+            let maxAttempts = 20;
+            let attempt = 0;
+            
+            // Более агрессивный подбор размера
+            while (!fits && fontSize >= 8 && attempt < maxAttempts) {
+                attempt++;
+                textContent.innerHTML = '';
+                fits = true;
+                
+                let currentLine = createLine();
+                let currentLineWidth = 0;
+                let totalHeight = 0;
+                let lineCount = 0;
+                
+                for (let i = 0; i < words.length; i++) {
+                    const word = words[i];
+                    const wordWidth = getTextWidth(word + ' ', `${fontSize}px`, currentFont);
+                    
+                    if (currentLine.children.length > 0 && currentLineWidth + wordWidth > containerWidth * 0.9) {
+                        // Увеличиваем коэффициент заполнения до 90%
+                        justifyLine(currentLine, containerWidth);
+                        totalHeight += currentLine.offsetHeight;
+                        lineCount++;
+                        
+                        if (totalHeight > containerHeight * 0.9 || lineCount > 5) {
+                            fits = false;
+                            break;
+                        }
+                        
+                        currentLine = createLine();
+                        currentLineWidth = 0;
+                    }
+                    
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'text-word';
+                    wordSpan.textContent = word + ' ';
+                    wordSpan.style.fontSize = `${fontSize}px`;
+                    currentLine.appendChild(wordSpan);
+                    currentLineWidth += wordWidth;
+                }
+                
+                if (fits && currentLine.children.length > 0) {
+                    justifyLine(currentLine, containerWidth);
+                    totalHeight += currentLine.offsetHeight;
+                    if (totalHeight > containerHeight * 0.9) {
+                        fits = false;
+                    }
+                }
+                
+                if (!fits) {
+                    fontSize -= 10; // Больший шаг уменьшения
+                }
+            }
+            
+            textContent.style.fontFamily = currentFont;
+            textContent.style.color = currentColor;
+        }
+
+            // Создает новую строку
+            function createLine() {
+                const line = document.createElement('div');
+                line.className = 'text-line';
+                textContent.appendChild(line);
+                return line;
+            }
+
+            function justifyLine(line, containerWidth) {
+            if (line.children.length === 0) return;
+            
+            const lineWidth = Array.from(line.children).reduce(
+                (sum, child) => sum + child.offsetWidth, 0
+            );
+            
+            if (line.children.length === 1) {
+                // Для одного слова делаем максимально большой шрифт
+                line.children[0].style.fontSize = `${Math.min(
+                    parseInt(line.children[0].style.fontSize) * 1.5,
+                    150
+                )}px`;
+                line.children[0].style.textAlign = 'center';
+                return;
+            }
+            
+            // Для нескольких слов распределяем пространство
+            const spaceToDistribute = containerWidth - lineWidth;
+            const spacePerGap = spaceToDistribute / (line.children.length - 1);
+            
+            for (let i = 0; i < line.children.length - 1; i++) {
+                line.children[i].style.marginRight = `${spacePerGap}px`;
+            }
+        }
+
+            // Измеряет ширину текста
+            function getTextWidth(text, fontSize, fontFamily) {
+                const span = document.createElement('span');
+                span.style.visibility = 'hidden';
+                span.style.position = 'absolute';
+                span.style.whiteSpace = 'nowrap';
+                span.style.fontSize = fontSize;
+                span.style.fontFamily = fontFamily;
+                span.textContent = text;
+                document.body.appendChild(span);
+                const width = span.offsetWidth;
+                document.body.removeChild(span);
+                return width;
+            }
+        });
+    </script>
+</body>
+</html>
